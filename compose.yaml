@@ -1,21 +1,25 @@
 services:
-  postgres:
-    image: postgres:16
+  bot:
+    build: .
+    env_file: .env
     environment:
-      POSTGRES_USER: clio
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      POSTGRES_DB: clio
-    ports:
-      - "127.0.0.1:5432:5432"
+      DATABASE_PATH: /app/data/clio.sqlite3
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-  redis:
-    image: redis:7-alpine
+      - clio_data:/app/data
+    restart: unless-stopped
+  admin:
+    build: .
+    command: ["python", "-m", "clio.admin.web"]
+    profiles: ["admin"]
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/clio.sqlite3
+      ADMIN_BIND: 0.0.0.0
+      ADMIN_PORT: "8080"
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:8080:8080"
     volumes:
-      - redis_data:/data
-    command: ["redis-server", "--appendonly", "yes"]
+      - clio_data:/app/data
+    restart: unless-stopped
 volumes:
-  postgres_data:
-  redis_data:
+  clio_data:

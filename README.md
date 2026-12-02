@@ -1,8 +1,24 @@
 # Clio, Please
 
-Native Telegram storefront, no Mini App. Python 3.12, aiogram 3, PostgreSQL, SQLAlchemy, Redis.
+Нативный русскоязычный Telegram-бот, без Mini App. Каталог ChatGPT из Pallas Store, личные корзины, заявки на ручное оформление, Telegram-администрирование и отдельная локальная веб-панель. Автоматическая оплата и закупка отсутствуют.
 
-## Development
-Copy .env.example to .env, set BOT_TOKEN and database credentials. Install with pip install -e ".[dev]". Run python -m clio. Run pytest and ruff check .
+## Запуск
 
-The initial bot implements navigation only. Commerce, persistence, administration and payments are planned, not production-ready. See docs/architecture.md. Sell only products for which distribution is authorized. Digital goods sold within Telegram must use the applicable Telegram Stars payment flow.
+1. Python 3.12+: `pip install -e ".[dev]"`.
+2. Скопируйте .env.example в .env и задайте BOT_TOKEN, PALLAS_API_KEY, PALLAS_STOCK_FIELD, PALLAS_PRICE_CURRENCY=USD (только после подтверждения валюты), USD_RUB_RATE. Профиль связи: @nund0n.
+3. Запустите `python -m clio`. Напишите боту /myid, внесите свой числовой ID в ADMIN_IDS (JSON-массив, например [123456789]), перезапустите. /admin открывает команды администратора.
+4. Для отдельной панели задайте ADMIN_PASSWORD (не менее 16 символов) и запустите `python -m clio.admin.web` из того же каталога. В браузере откройте http://127.0.0.1:8080; логин admin, пароль из .env. Не публикуйте HTTP-панель в интернете. Для удалённого доступа используйте SSH-туннель или проверенный HTTPS-шлюз с дополнительной аутентификацией.
+5. Docker: `docker compose up -d --build bot`. Панель: `docker compose --profile admin up -d --build admin`. Данные обоих сервисов в одном именованном томе; не удаляйте том.
+
+## Ограничения
+
+- Нужны действительные токены, подтвержденная схема и валюта Pallas; тесты не обращаются к production.
+- Все товары только из текущей категории ChatGPT, только в наличии, без хардкода ID. Реальные права на распространение проверяет владелец.
+- В корзине расчёт предварительный, итог заявки рассчитывается по серверной котировке. Наценка 2 USD на единицу. Курс задаётся вручную до подключения выбранного источника.
+- Заявка не резервирует товар у поставщика, не означает оплату, покупку или выдачу. Пользователь связывается с @nund0n для уточнения деталей. Бот не создаёт платёжные ссылки.
+- Продаваемые внутри Telegram цифровые товары при подключении оплаты требуют Telegram Stars: https://core.telegram.org/bots/payments-stars.
+- SQLite рассчитан на один сервер; резервируйте базу штатным SQLite backup API или после остановки сервисов. Не копируйте только основной файл из работающей WAL-базы.
+
+## Проверка
+
+`pytest` — изолированные тесты SQLite, расчётов, Pallas mock, ссылок и панели. `ruff check .` — статическая проверка.

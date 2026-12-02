@@ -163,9 +163,10 @@ async def cart_screen(query: CallbackQuery, shop: Shop):
             shop.rate()
         except (PallasError, StoreError):
             available = False
+        supplier_available = available
         total = Decimal("0")
         for pid, qty in items.items():
-            p = catalog.get(pid) if available else None
+            p = catalog.get(pid) if supplier_available else None
             if not p:
                 text.append(f"Товар #{pid} × {qty} — наличие не подтверждено")
                 available = False

@@ -17,4 +17,5 @@ class Settings(BaseSettings):
     support_username: str = "nund0n"
     admin_ids: list[int] = Field(default_factory=list)
     admin_password: SecretStr | None = None
+    admin_bind: str = "127.0.0.1"
     admin_port: int = Field(default=8080, ge=1, le=65535)
