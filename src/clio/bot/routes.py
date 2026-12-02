@@ -5,12 +5,11 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 router = Router()
 SECTIONS = {
-    "catalog": "Catalog",
-    "cart": "Cart",
-    "profile": "Profile",
-    "orders": "Orders",
-    "support": "Support",
-    "language": "Language",
+    "catalog": "Каталог",
+    "cart": "Корзина",
+    "profile": "Профиль",
+    "orders": "Мои покупки",
+    "support": "Поддержка",
 }
 
 
@@ -24,26 +23,26 @@ def menu():
 
 @router.message(CommandStart())
 async def start(message: Message) -> None:
-    await message.answer("Clio, Please", reply_markup=menu())
+    await message.answer("Добро пожаловать в Clio, Please!", reply_markup=menu())
 
 
 @router.callback_query(F.data == "nav:home")
 async def home(query: CallbackQuery) -> None:
     await query.answer()
     if isinstance(query.message, Message):
-        await query.message.edit_text("Clio, Please", reply_markup=menu())
+        await query.message.edit_text("Добро пожаловать в Clio, Please!", reply_markup=menu())
 
 
 @router.callback_query(F.data.startswith("nav:"))
 async def section(query: CallbackQuery) -> None:
     key = (query.data or "").removeprefix("nav:")
     if key not in SECTIONS:
-        await query.answer("Unknown section")
+        await query.answer("Раздел не найден")
         return
     await query.answer()
     keyboard = InlineKeyboardBuilder()
-    keyboard.button(text="Main menu", callback_data="nav:home")
+    keyboard.button(text="Главное меню", callback_data="nav:home")
     if isinstance(query.message, Message):
         await query.message.edit_text(
-            f"{SECTIONS[key]}\nNot available yet.", reply_markup=keyboard.as_markup()
+            f"{SECTIONS[key]}\nРаздел пока недоступен.", reply_markup=keyboard.as_markup()
         )
