@@ -1,4 +1,5 @@
 import asyncio
+import json
 from decimal import Decimal
 
 import httpx
@@ -24,7 +25,7 @@ def test_cart_quotes_not_purchases(tmp_path):
         path = request.url.path
         if request.method == "POST":
             assert path == "/v1/orders/quote"
-            assert request.content == b'{"product_id":7,"quantity":2}'
+            assert json.loads(request.content) == {"product_id": 7, "quantity": 2}
             return httpx.Response(200, json={"data": {"total": "5.50"}})
         if path == "/v1/categories":
             return httpx.Response(200, json={"data": [{"id": 12, "name": "ChatGPT"}]})
