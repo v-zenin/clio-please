@@ -1,8 +1,9 @@
-"""Read-only Pallas Partner API v1 adapter.
+"""Read-only Pallas Partner API v1 adapter (including non-mutating quotes).
 
 Only documented endpoints are used. No production order or top-up methods.
 """
 
+from decimal import Decimal
 from typing import Any
 
 import httpx
@@ -37,7 +38,7 @@ class PallasClient:
         try:
             response = await self._http.get(path, params=params)
             response.raise_for_status()
-            body = response.json()
+            body = response.json(parse_float=Decimal)
         except httpx.HTTPStatusError as exc:
             raise PallasError(f"Pallas HTTP {exc.response.status_code}") from None
         except (httpx.RequestError, ValueError):
@@ -90,6 +91,23 @@ class PallasClient:
         if not isinstance(data, dict):
             raise PallasError("Invalid product")
         return data
+
+    async def quote(self, product_id: int, quantity: int) -> dict[str, Any]:
+        if type(product_id) is not int or product_id <= 0 or type(quantity) is not int or quantity <= 0:
+            raise ValueError("Invalid quote request")
+        try:
+            response = await self._http.post(
+                "/v1/orders/quote", json={"product_id": product_id, "quantity": quantity}
+            )
+            response.raise_for_status()
+            body = response.json(parse_float=Decimal)
+        except httpx.HTTPStatusError as exc:
+            raise PallasError(f"Pallas HTTP {exc.response.status_code}") from None
+        except (httpx.RequestError, ValueError):
+            raise PallasError("Pallas quote unavailable") from None
+        if not isinstance(body, dict) or not isinstance(body.get("data"), dict):
+            raise PallasError("Invalid quote response")
+        return body["data"]
 
     async def balance(self) -> Any:
         return (await self._get("/v1/me/balance"))["data"]
